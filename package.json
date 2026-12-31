@@ -1,0 +1,64 @@
+{
+  "name": "tzz",
+  "version": "1.0.0",
+  "description": "Assistente Pessoal Inteligente e Centro de Controlo Universal",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "dist": "npm run build && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "bonjour-service": "^1.4.4",
+    "castv2-client": "^1.2.0",
+    "lucide-react": "^0.468.0",
+    "mqtt": "^5.17.0",
+    "node-forge": "^1.7.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sql.js": "^1.17.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@types/sql.js": "^1.16.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.2",
+    "vite": "^6.4.6",
+    "vite-plugin-electron": "^1.2.0",
+    "vite-plugin-electron-renderer": "^0.14.6"
+  },
+  "productName": "tzz",
+  "author": "João Taveira (torizzon)",
+  "private": true,
+  "build": {
+    "appId": "com.torizzon.tzz",
+    "productName": "tzz",
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "tzz-setup.${ext}"
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "overrides": {
+    "protobufjs": "^8.8.1"
+  }
+}

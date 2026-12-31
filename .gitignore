@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.db
+.env
+.chave
+.voice-token
+voice-token.txt
+*.crt
+*.key
+*.p12
+*.pem
+*.log
