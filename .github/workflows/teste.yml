@@ -1,7 +1,7 @@
 # Descarrega o instalador publicado, instala-o num Windows limpo e confirma que a aplicação abre.
 name: Teste
 on:
-  push: { branches: [main], paths: ['.github/workflows/teste.yml'] }
+  workflow_run: { workflows: [Instalador], types: [completed] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
