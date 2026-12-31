@@ -1,0 +1,23 @@
+# Descarrega o instalador publicado, instala-o num Windows limpo e confirma que a aplicação abre.
+name: Teste
+on:
+  push: { branches: [main], paths: ['.github/workflows/teste.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/tzz-setup.exe" -OutFile s.exe
+          Start-Process .\s.exe -ArgumentList '/S','/D=C:\app' -Wait
+          Get-ChildItem C:\app\*.exe | Select-Object Name, Length | Out-String | Write-Host
+          Start-Process "C:\app\tzz.exe"
+          Start-Sleep 20
+          $p = Get-Process -Name tzz -ErrorAction SilentlyContinue
+          if (-not $p) { throw 'A aplicação não ficou aberta.' }
+          $t = ($p | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).MainWindowTitle
+          Write-Host "Processos: $($p.Count). Janela: $t"
+          if (-not $t) { throw 'A janela não apareceu.' }
