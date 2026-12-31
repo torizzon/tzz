@@ -1,20 +1,26 @@
+# Quando a versão do package.json é nova, cria o instalador e publica-o para descarregar.
 name: Instalador
 on:
-  push: { tags: ['v*'] }
+  push: { branches: [main] }
   workflow_dispatch:
 permissions: { contents: write }
+concurrency: { group: instalador }
 jobs:
   windows:
     runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    env: { GH_TOKEN: '${{ github.token }}', CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
     steps:
       - uses: actions/checkout@v4
+      - id: v
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "$v" >/dev/null 2>&1; then echo "nova=nao" >> "$GITHUB_OUTPUT"; else echo "nova=sim" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
+        if: steps.v.outputs.nova == 'sim'
         with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run dist
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
-      - name: Publicar para descarregar
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$GITHUB_REF_NAME" release/*-setup.exe --title "$GITHUB_REF_NAME" --generate-notes
+      - if: steps.v.outputs.nova == 'sim'
+        run: npm ci && npm run dist
+      - if: steps.v.outputs.nova == 'sim'
+        run: gh release create "${{ steps.v.outputs.tag }}" release/*-setup.exe --target "$GITHUB_SHA" --title "${{ steps.v.outputs.tag }}" --notes "Instalador para Windows 10 e 11. O Windows pode avisar que não conhece o programa, porque não tem assinatura paga."
